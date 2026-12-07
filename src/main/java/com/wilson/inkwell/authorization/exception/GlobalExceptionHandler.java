@@ -79,4 +79,17 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(httpStatus).body(body);
     }
+
+    @ExceptionHandler(EmailAlreadyRegisteredException.class)
+    public ResponseEntity<HttpErrorResponseBody> handleEmailAlreadyRegisteredException(
+            EmailAlreadyRegisteredException e) {
+
+        int httpStatus = HttpStatus.CONFLICT.value();
+        HttpErrorResponseBody body = new HttpErrorResponseBody(
+                httpStatus, e.getMessage(), HttpErrorTypeEnum.RESOURCE_ALREADY_EXISTS, Instant.now());
+
+        return ResponseEntity.status(httpStatus).body(body);
+
+    }
+    
 }

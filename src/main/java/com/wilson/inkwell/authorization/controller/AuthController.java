@@ -6,6 +6,7 @@ import com.wilson.inkwell.authorization.dto.AccessAndRefreshTokenResponse;
 import com.wilson.inkwell.authorization.dto.CredentialForm;
 import com.wilson.inkwell.authorization.dto.EmailResponse;
 import com.wilson.inkwell.authorization.dto.JwtTokenResponse;
+import com.wilson.inkwell.authorization.dto.UpdateEmailRequest;
 import com.wilson.inkwell.authorization.service.CredentialService;
 
 import jakarta.validation.Valid;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 
 @RestController
@@ -64,6 +66,12 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.OK).body(new EmailResponse(credentialService.getEmail()));
     }
     
+    @PatchMapping("me/email")
+    public ResponseEntity<Void> patchEmail(@RequestBody UpdateEmailRequest dto) {
+        credentialService.updateEmail(dto.email());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("refresh")
     public ResponseEntity<JwtTokenResponse> refreshAccessToken(@CookieValue("refresh_token") String refreshToken) {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(

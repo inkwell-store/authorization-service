@@ -33,5 +33,7 @@ public enum HttpErrorTypeEnum {
      */
     INVALID_REFRESH_TOKEN,
 
-    ACCESS_TOKEN_INVALID
+    ACCESS_TOKEN_INVALID,
+
+    RESOURCE_ALREADY_EXISTS
 }

@@ -27,6 +27,7 @@ import com.wilson.inkwell.authorization.enums.RefreshTokenStatusEnum;
 import com.wilson.inkwell.authorization.enums.RoleEnum;
 import com.wilson.inkwell.authorization.exception.AuthenticationException;
 import com.wilson.inkwell.authorization.exception.CredentialAlreadyCreatedException;
+import com.wilson.inkwell.authorization.exception.EmailAlreadyRegisteredException;
 import com.wilson.inkwell.authorization.exception.EntityNotFoundException;
 import com.wilson.inkwell.authorization.exception.InvalidRefreshTokenException;
 import com.wilson.inkwell.authorization.exception.RoleNotFoundException;
@@ -205,6 +206,23 @@ public class CredentialService {
         return credential.getEmail();
     }
 
+    public void updateEmail(String newEmail) {
+        UUID uuid = getAuthenticatedUUID();
+
+        Credential credential = credentialRepository.findById(uuid).orElseThrow(() -> 
+            new EntityNotFoundException("No credential found for uuid: " + uuid)
+        );
+        
+        credential.setEmail(newEmail);
+
+        try {
+            credentialRepository.save(credential);
+        } catch (DataIntegrityViolationException e) {
+            throw new EmailAlreadyRegisteredException(newEmail);
+        }
+
+    }
+
     /**
      * Generates a new Jwt-encoded AccessToken for the Credential passed as parameter
      * and returns it as a base64 string 
@@ -248,6 +266,8 @@ public class CredentialService {
         return refreshToken;
     }
 
-    
+    private UUID getAuthenticatedUUID() {
+        return UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
+    }
 
 }
